@@ -2881,6 +2881,16 @@ class _GetPlaylistResult {
 }
 
 _GetPlaylistResult _getPlaylist(_GetPlaylistData data) {
+  String fixUri(String uri) {
+    if (uri.startsWith('http:/') && !uri.startsWith('http://')) {
+      return uri.replaceFirst('http:/', 'http://');
+    }
+    if (uri.startsWith('https:/') && !uri.startsWith('https://')) {
+      return uri.replaceFirst('https:/', 'https://');
+    }
+    return uri;
+  }
+
   // ---------
   final mpv = generated.MPV(DynamicLibrary.open(data.lib));
   final ctx = Pointer<generated.mpv_handle>.fromAddress(data.ctx);
@@ -2917,7 +2927,8 @@ _GetPlaylistResult _getPlaylist(_GetPlaylistData data) {
         if (map.values[j].format == generated.mpv_format.MPV_FORMAT_STRING) {
           if (property == 'filename') {
             final value = map.values[j].u.string.cast<Utf8>().toDartString();
-            playlist.add(removePrefix(value));
+            final fixedUri = fixUri(removePrefix(value));
+            playlist.add(fixedUri);
           }
         }
       }
