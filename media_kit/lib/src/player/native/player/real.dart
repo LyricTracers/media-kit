@@ -681,6 +681,13 @@ class NativePlayer extends PlatformPlayer {
 
       // External List<Media>:
       // ---------------------------------------------
+      final currentIndex = state.playlist.index;
+      final currentMedia = state.playlist.medias.isNotEmpty &&
+              currentIndex >= 0 &&
+              currentIndex < state.playlist.medias.length
+          ? state.playlist.medias[currentIndex]
+          : null;
+
       final map = SplayTreeMap<double, Media>.from(
         current.asMap().map((key, value) => MapEntry(key * 1.0, value)),
       );
@@ -690,7 +697,13 @@ class NativePlayer extends PlatformPlayer {
       }
       final values = map.values.toList();
       current = values;
-      final playlist = state.playlist.copyWith(medias: current);
+
+      final newIndex =
+          currentMedia != null ? values.indexOf(currentMedia) : currentIndex;
+      final playlist = state.playlist.copyWith(
+        medias: current,
+        index: newIndex >= 0 ? newIndex : currentIndex,
+      );
       state = state.copyWith(playlist: playlist);
       if (!playlistController.isClosed) {
         playlistController.add(playlist);
